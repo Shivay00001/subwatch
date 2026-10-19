@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SubWatch — Every subscription. Zero surprises.</title>
+<meta name="description" content="Track every subscription, see your total monthly burn, and get renewal reminders — without handing any app your bank credentials.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236366f1'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>S</text></svg>">
+</head>
+<body>
+<div id="app">
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <div class="brand-text"><strong>SubWatch</strong><span>no bank login needed</span></div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="notifBtn" title="Enable reminders" aria-label="Enable reminders">🔔</button>
+      <button class="btn btn-primary btn-sm" id="addBtnTop">+ Add</button>
+    </div>
+  </header>
+
+  <!-- Burn hero -->
+  <section class="hero">
+    <div class="hero-label">Total monthly burn</div>
+    <div class="hero-amount" id="burnMonthly">₹0</div>
+    <div class="hero-sub"><span id="burnYearly">₹0 / year</span> · <span id="subCount">0 active</span></div>
+    <div class="hero-warn" id="renewSoon" hidden></div>
+  </section>
+
+  <!-- Tabs -->
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="dashboard">📊 Dashboard</button>
+    <button class="tab" data-tab="subs">🧾 Subscriptions</button>
+    <button class="tab" data-tab="calendar">🗓️ Renewals</button>
+    <button class="tab" data-tab="sim">✂️ Cancel Sim</button>
+    <button class="tab" data-tab="guide">🚪 Cancel Guide</button>
+    <button class="tab" data-tab="settings">⚙️ Settings</button>
+  </nav>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section class="panel active" id="panel-dashboard">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Spending by category</h3>
+          <div id="catBars" class="bars"></div>
+        </div>
+        <div class="card">
+          <h3>Upcoming renewals</h3>
+          <div id="upcomingList" class="upcoming"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Price changes you've flagged</h3>
+        <div id="priceAlerts" class="price-alerts"></div>
+      </div>
+    </section>
+
+    <!-- SUBSCRIPTIONS -->
+    <section class="panel" id="panel-subs">
+      <div class="subs-toolbar">
+        <input type="search" id="searchSubs" placeholder="Search subscriptions…" aria-label="Search subscriptions">
+        <select id="filterCat" aria-label="Filter by category"><option value="">All categories</option></select>
+      </div>
+      <div id="subsList" class="subs-list"></div>
+      <div class="empty" id="subsEmpty" hidden>
+        <div class="empty-icon">🧾</div>
+        <h3>No subscriptions yet</h3>
+        <p>Add your first one — it takes 20 seconds. No bank login, ever.</p>
+        <button class="btn btn-primary" data-open-add>Add subscription</button>
+      </div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section class="panel" id="panel-calendar">
+      <div class="card">
+        <h3>Renewal timeline</h3>
+        <p class="muted">Every upcoming charge, soonest first. Tap a row to open its cancel page.</p>
+        <div id="calList" class="cal-list"></div>
+      </div>
+    </section>
+
+    <!-- SIMULATOR -->
+    <section class="panel" id="panel-sim">
+      <div class="card">
+        <h3>✂️ What if I cancel?</h3>
+        <p class="muted">Tick the ones you'd drop. Watch your burn shrink.</p>
+        <div id="simList" class="sim-list"></div>
+        <div class="sim-result">
+          <div><span>You'd save</span><strong id="simSave">₹0/mo</strong></div>
+          <div><span>New monthly burn</span><strong id="simNew">₹0/mo</strong></div>
+          <div class="sim-year"><span>That's</span><strong id="simYear">₹0 / year</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CANCEL GUIDE -->
+    <section class="panel" id="panel-guide">
+      <div class="card">
+        <h3>🚪 Cancel-link directory</h3>
+        <p class="muted">Direct links to cancellation pages — no maze, no retention script.</p>
+        <div class="guide-toolbar">
+          <input type="search" id="searchGuide" placeholder="Search a service…" aria-label="Search cancel guide">
+          <select id="guideCat" aria-label="Filter by category"><option value="">All categories</option></select>
+        </div>
+        <div id="guideList" class="guide-list"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="panel" id="panel-settings">
+      <div class="card">
+        <h3>Preferences</h3>
+        <label class="field"><span>Display currency <em>(symbol only — amounts are not converted)</em></span>
+          <select id="setCurrency">
+            <option value="INR">₹ INR — Indian Rupee</option>
+            <option value="USD">$ USD — US Dollar</option>
+            <option value="EUR">€ EUR — Euro</option>
+            <option value="GBP">£ GBP — British Pound</option>
+          </select>
+        </label>
+        <label class="field"><span>Remind me before renewal</span>
+          <select id="setRemindDays">
+            <option value="1">1 day before</option>
+            <option value="3" selected>3 days before</option>
+            <option value="7">7 days before</option>
+            <option value="14">14 days before</option>
+          </select>
+        </label>
+        <label class="field check"><input type="checkbox" id="setBrowserNotif" checked> <span>Browser reminders (this device)</span></label>
+        <label class="field"><span>Email for reminders <em>(needs backend — see README)</em></span>
+          <input type="email" id="setEmail" placeholder="you@example.com">
+        </label>
+        <div class="settings-row">
+          <button class="btn" id="exportBtn">⬇ Export JSON</button>
+          <button class="btn" id="importBtn">⬆ Import JSON</button>
+          <input type="file" id="importFile" accept="application/json" hidden>
+          <button class="btn btn-danger-ghost" id="wipeBtn">🗑 Delete all data</button>
+        </div>
+        <p class="muted small">Your data stays in this browser (localStorage). Nothing is uploaded unless you connect the optional Cloudflare + Supabase backend. No bank login is ever asked for — that's the whole point.</p>
+      </div>
+
+      <div class="card">
+        <h3>📧 Scheduled email reminders</h3>
+        <p class="muted">These reminders are scheduled on this device from your renewal dates. Browser notifications fire automatically when the tab is open.</p>
+        <div id="remindList" class="rem-list"></div>
+        <p class="muted small"><strong>Resend integration point:</strong> for real email delivery, the optional backend (see README) runs a daily cron that reads this same data and calls the Resend API (<code>POST https://api.resend.com/emails</code> with your <code>RESEND_API_KEY</code>) <span id="remindLead">3</span> days before each renewal, addressed to the email above. Until you connect it, this list is the source of truth.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>SubWatch · your money, your data, your browser</span>
+  </footer>
+</div>
+
+<!-- Add/Edit modal -->
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">Add subscription</h3>
+    <form id="subForm">
+      <input type="hidden" id="fId">
+      <label class="field"><span>Name *</span><input id="fName" required maxlength="80" placeholder="Netflix"></label>
+      <div class="row-2">
+        <label class="field"><span>Cost *</span><input id="fCost" required type="number" min="0" step="0.01" placeholder="199"></label>
+        <label class="field"><span>Billing cycle *</span>
+          <select id="fCycle">
+            <option value="weekly">Weekly</option>
+            <option value="monthly" selected>Monthly</option>
+            <option value="quarterly">Quarterly</option>
+            <option value="halfyearly">Every 6 months</option>
+            <option value="yearly">Yearly</option>
+          </select>
+        </label>
+      </div>
+      <div class="row-2">
+        <label class="field"><span>Next renewal *</span><input id="fRenewal" required type="date"></label>
+        <label class="field"><span>Category</span>
+          <select id="fCategory">
+            <option>Streaming</option><option>Music</option><option>Cloud & Storage</option>
+            <option>Productivity</option><option>News & Media</option><option>Gaming</option>
+            <option>Fitness & Health</option><option>Shopping</option><option>Finance</option>
+            <option>Education</option><option>Other</option>
+          </select>
+        </label>
+      </div>
+      <label class="field"><span>Cancel page URL <em>(optional — we'll suggest one)</em></span>
+        <input id="fCancelUrl" type="url" placeholder="https://…">
+      </label>
+      <label class="field"><span>Notes</span><input id="fNotes" maxlength="140" placeholder="Shared with family"></label>
+      <label class="field check"><input type="checkbox" id="fTrial"> <span>This is a free trial (remind me before it converts)</span></label>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="cancelModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Price flag modal -->
+<div class="modal-backdrop" id="priceBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>Flag a price change</h3>
+    <form id="priceForm">
+      <input type="hidden" id="pId">
+      <p class="muted" id="pName"></p>
+      <div class="row-2">
+        <label class="field"><span>Old price</span><input id="pOld" type="number" min="0" step="0.01"></label>
+        <label class="field"><span>New price *</span><input id="pNew" type="number" min="0" step="0.01" required></label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="cancelPrice">Cancel</button>
+        <button type="submit" class="btn btn-primary">Flag it</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
