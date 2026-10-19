@@ -1,0 +1,16 @@
+name = "subwatch-api"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+
+# Static frontend deploys to Cloudflare Pages (project: subwatch).
+# This worker serves /api/* and the daily reminder cron.
+
+[triggers]
+crons = ["0 4 * * *"]   # 09:30 IST daily
+
+# Secrets — set with: wrangler secret put SUPABASE_URL (etc.)
+# SUPABASE_URL, SUPABASE_SERVICE_KEY, RESEND_API_KEY, CRON_SECRET
+# Optional sender identity (must be verified in Resend; defaults to
+# onboarding@resend.dev which only delivers to your own account email):
+# [vars]
+# RESEND_FROM = "SubWatch <reminders@yourdomain.com>"
