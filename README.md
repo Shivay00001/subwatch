@@ -1,5 +1,7 @@
 # SubWatch — Every subscription. Zero surprises.
 
+Built by [VisionQuantech](https://visionquantech.com) — AI agents, apps & tools for small businesses.
+
 See every subscription, total monthly burn, and renewal reminders — **without handing any app your bank credentials.**
 
 ## Why it wins
